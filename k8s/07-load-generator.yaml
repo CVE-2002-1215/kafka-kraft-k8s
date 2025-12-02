@@ -1,0 +1,36 @@
+# HPA'yı test etmek için yük oluşturucu
+# Bu deployment CPU kullanımını artırarak HPA'nın scale etmesini tetikler
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: load-generator
+  namespace: kafka
+  labels:
+    app: load-generator
+spec:
+  replicas: 0  # Başlangıçta kapalı, test için scale edilecek
+  selector:
+    matchLabels:
+      app: load-generator
+  template:
+    metadata:
+      labels:
+        app: load-generator
+    spec:
+      containers:
+        - name: load-generator
+          image: kafka-producer:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: KAFKA_BROKER
+              value: "kafka-bootstrap.kafka.svc.cluster.local:9092"
+            - name: KAFKA_TOPIC
+              value: "test-topic"
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "100m"
+            limits:
+              memory: "128Mi"
+              cpu: "200m"
+

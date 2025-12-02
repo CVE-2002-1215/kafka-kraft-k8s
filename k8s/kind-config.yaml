@@ -1,0 +1,26 @@
+# kind 3 node cluster configuration
+# 1 control-plane + 3 worker nodes
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: kafka-cluster
+nodes:
+  # Control plane node
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    extraPortMappings:
+      # Kafka UI için NodePort
+      - containerPort: 30080
+        hostPort: 30080
+        protocol: TCP
+  # Worker node 1
+  - role: worker
+  # Worker node 2
+  - role: worker
+  # Worker node 3
+  - role: worker
+
